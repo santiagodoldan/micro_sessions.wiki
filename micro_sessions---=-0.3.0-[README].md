@@ -27,70 +27,70 @@ NOTE: This gem currently only works with rails 3.0 and rails 3.1, but *not* rail
 Simply include the middleware in your controller:
 
 ```ruby
-  class ApplicationController
-    micro_sessions
-  end
+class ApplicationController
+  micro_sessions
+end
 ```
 
-From there you will have access to a +micro_session+ object in your controllers and views, just like the +session+ object.
+From there you will have access to a `micro_session` object in your controllers and views, just like the `session` object.
 
 ```ruby
-  def new
-    micro_session[:key] = "Value"
-  end
+def new
+  micro_session[:key] = "Value"
+end
 ```
 
 By default the name of the request parameter used to differentiate micro-sessions is "_msid", though this can be configured:
 
 ```ruby
-  class ApplicationController
-    micro_sessions :key => "_msid"
-  end
+class ApplicationController
+  micro_sessions :key => "_msid"
+end
 ```
 
 By default the key generated will be a 10-digit random hash, though this can be configured as well:
 
 ```ruby
-  class ApplicationController
-    micro_sessions :type => :integer, :length => 10
-  end
+class ApplicationController
+  micro_sessions :type => :integer, :length => 10
+end
 ```
 
-Valid values for +:type+: are:
-* +:random_hash+
-* +:integer+  (simply increments from one)
-* +:random_integer+ (random integer with a maximum of +:length+ digits)
+Valid values for `type` are:
+* `:random_hash`
+* `:integer`  (simply increments from one)
+* `:random_integer` (random integer with a maximum of `:length` digits)
 
-Session data is accessible to the controller and view through the +micro_session+ object, which works identically to the +session+ object but it specific to the micro-session:
+Session data is accessible to the controller and view through the `micro_session` object, which works identically to the `session` object but it specific to the micro-session:
 
 ```ruby
-  micro_session[:key] = "Value"
-  micro_session[:key] # => "Value"
+micro_session[:key] = "Value"
+micro_session[:key] # => "Value"
 ```
 
-When transitioning between pages for which you'd like to keep the micro-session alive, the request parameter must be passed along with any link, form, or redirect.  The preferred way is to make use of the new +:micro_session+ option on available on the +url_for+ helper, which will accept either a specific value or just "true" to use the "current" micro-session to this request:
+When transitioning between pages for which you'd like to keep the micro-session alive, the request parameter must be passed along with any link, form, or redirect.  The preferred way is to make use of the new `:micro_session` option on available on the `url_for` helper, which will accept either a specific value or just "true" to use the "current" micro-session to this request:
 
 ```ruby
-  link_to user_path(@user, :micro_session => true)
+link_to user_path(@user, :micro_session => true)
 ```
 
 Note that depending on the context in which you're producing this URL, it may not work correctly.  Unfortunately the low-level url_for call in the Rails routing engine does not have access to the controller object (and hence the micro_session object), so I can't make this work outside of simple ActionView helpers.  You can always explicitly include the URL options by calling:
 
 ```ruby
-  micro_session.url_options  # => {"_msid" => "0123456789"}
+micro_session.url_options  # => {"_msid" => "0123456789"}
 ```
 
 Can be used something like this:
 
 ```ruby
-  redirect_to user_path(@user, micro_session.url_options)
+redirect_to user_path(@user, micro_session.url_options)
 ```
 
 If you wish to transmit the identifier via a form, be sure to include the hidden field:
 
 ```ruby
-  <% form_for(@user) do |f| %>
-    <%= micro_session_hidden_field %>
-    ...
-  <% end %>
+<% form_for(@user) do |f| %>
+  <%= micro_session_hidden_field %>
+  ...
+<% end %>
 ```
